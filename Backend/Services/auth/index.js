@@ -5,7 +5,7 @@ const port = process.env.port
 const app=express()
 
 app.get("/", (req,res)=>{
-    res.json({message:"Hello Auth !!!"})
+    res.json({message:"Hello From Auth !!!"})
 })
 
 app.listen(port,()=>{
