@@ -1,17 +1,24 @@
-import {signInWithPopup} from "firebase/auth"
-import {auth , googleProvider} from "../utils/firebase"
+import { useEffect } from "react"
+import Home from "./Pages/Home"
+import getCurrentUser from "./features/getCurrentUser"
+
 
 const App = () => {
-  const googleLogin=async()=>{
-   const data =   await signInWithPopup(auth, googleProvider)
-   console.log(data)
-  }
+
+  useEffect(()=>{
+    const getUser=async()=>{
+      await getCurrentUser()
+    }
+    getUser()
+  },[])
+ 
   return (
-    <div className="w-full h-screen bg-black flex items-center justify-center">
-      <button className="w-50 h-24  bg-white" onClick={googleLogin}>
-        Continue with Google
-      </button>
-    </div>
+
+    <>
+    <Home/>
+    </>
+
+    
   )
 }
 
