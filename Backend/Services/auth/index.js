@@ -12,5 +12,5 @@ app.get("/", (req,res)=>{
 })
 
 app.listen(port,()=>{
-    console.log(`Gateway started at port ${port}`)
+    console.log(`Auth started at port ${port}`)
 })
