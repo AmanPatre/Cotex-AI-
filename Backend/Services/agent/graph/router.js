@@ -1,7 +1,7 @@
 import { getModel } from "../config/llmModel.js"
 
 export const router = async(state)=>{
-    const llm = getModel("router")
+    const llm = await getModel("router")
     const prompt = `You are a router for an AI assistant. Read the user's query and decide which agent should handle it. Do not answer the user.
 
 Agents:

@@ -6,6 +6,9 @@ import { auth,googleProvider } from './../../utils/firebase';
 import api from "../../utils/axios";
 import { useDispatch, useSelector } from "react-redux";
 import { setUserData } from "../redux/userSlice";
+import Sidebar from "../component/Sidebar";
+import Artifact from "../component/Artifact";
+import ChatArea from "../component/ChatArea";
 
 
 const Home = () => {
@@ -31,6 +34,9 @@ const Home = () => {
   };
   return  (
   <div className="h-screen flex bg-[#0d0f14] text-white overflow-hidden">
+    <Sidebar/>
+    <ChatArea/>
+    <Artifact/>
   {!userData && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur">
       <div className="w-[340px] bg-[#13151c] border border-white/[0.08] rounded-2xl p-7 flex flex-col gap-5">
 

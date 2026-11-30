@@ -18,7 +18,7 @@ const gemini = new ChatGoogleGenerativeAI({
     // other params...
 })
 
-export const getModel = (agent)=>{
+export const getModel = async (agent)=>{
     if(agent=="chat"){
         return groq
     }
