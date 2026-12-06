@@ -1,9 +1,18 @@
-import { getModel } from "../config/llmModel.js"
+import {
+  AIMessage,
+  HumanMessage,
+  SystemMessage,
+} from "@langchain/core/messages";
+import { getModel } from "../config/llmModel.js";
+import { getMemory } from "../config/memory.js";
 
-export const chatAgent = async(state)=>{
-
-    const llm = await getModel("chat")
-    const system_prompt = `You are Cortex AI, an intelligent AI assistant.
+export const chatAgent = async (state) => {
+  const searchContext = state.searchResults
+    ? `
+                  Web Search Results : ${JSON.stringify(state.searchResults)}
+                Answer the user using only the above search results `
+    : "";
+  const system_prompt = `You are Cortex AI, an intelligent AI assistant.
 
 Always format your responses in GitHub-flavored Markdown:
 - Use headings (##, ###) to organize longer answers; skip them for short replies.
@@ -13,20 +22,37 @@ Always format your responses in GitHub-flavored Markdown:
 - Use tables when comparing items across several attributes.
 - Keep paragraphs short and leave a blank line between blocks.
 
-Match the length to the question: answer simple questions in a sentence or two, and go into detail only when the question calls for it. Do not wrap the whole response in a code block.`
-    const response=await llm.invoke([
-        {
-            "role":"system",
-            "content":system_prompt
-        },{
-            "role":"human",
-            "content":state.prompt
-        }
+Match the length to the question: answer simple questions in a sentence or two, and go into detail only when the question calls for it. Do not wrap the whole response in a code block.
+  ${searchContext}
 
-    ])
-    return {
-        ...state,
-        aiResponse:response.content
+  If Search Context Exists : 
+  - Use the search Results to anser.
+  - Do not mention internal tools.F
+`;
+  const llm = await getModel("chat");
+
+  const history = await getMemory(state.conversationId, state.userId);
+  const messages = [new SystemMessage(system_prompt)];
+
+  const last = history[history.length - 1];
+  if (last?.role === "user" && last.content?.trim() === state.prompt.trim()) {
+    history.pop();
+  }
+
+  history.forEach((msg) => {
+    if (msg.role == "user") {
+      messages.push(new HumanMessage(msg.content));
     }
+    if (msg.role == "assistant") {
+      messages.push(new AIMessage(msg.content));
+    }
+  });
 
-}
+  messages.push(new HumanMessage(state.prompt));
+
+  const response = await llm.invoke(messages);
+  return {
+    ...state,
+    aiResponse: response.content,
+  };
+};

@@ -1,8 +1,14 @@
-import { getModel } from "../config/llmModel.js"
+import { getModel } from "../config/llmModel.js";
 
-export const router = async(state)=>{
-    const llm = await getModel("router")
-    const prompt = `You are a router for an AI assistant. Read the user's query and decide which agent should handle it. Do not answer the user.
+export const router = async (state) => {
+  if (state.agent && state.agent !== "auto") {
+    return {
+      ...state,
+      agent: state.agent,
+    };
+  }
+  const llm = await getModel("router");
+  const prompt = `You are a router for an AI assistant. Read the user's query and decide which agent should handle it. Do not answer the user.
 
 Agents:
 - chat: general conversation, greetings, explanations, advice, writing, math, anything answerable from general knowledge. This is the default.
@@ -30,16 +36,15 @@ No punctuation, no quotes, no explanation.
 
 UserQuery: ${state.prompt}
 
-`
+`;
 
-const response = await llm.invoke(prompt)
-console.log(response)
-return {
-    ...state, 
-    agent: ["chat", "search", "coding", "pdf", "ppt", "imageGen"]
-        .find((name) => name.toLowerCase() === response.content.trim().toLowerCase()) ?? "chat"
-}
-
-
-
-}
+  const response = await llm.invoke(prompt);
+  console.log(response);
+  return {
+    ...state,
+    agent:
+      ["chat", "search", "coding", "pdf", "ppt", "imageGen"].find(
+        (name) => name.toLowerCase() === response.content.trim().toLowerCase(),
+      ) ?? "chat",
+  };
+};

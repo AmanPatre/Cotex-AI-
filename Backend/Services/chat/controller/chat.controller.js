@@ -91,7 +91,7 @@ const saveMessage = async (req, res) => {
         }
 
         const { convId } = req.params
-        const { role, content } = req.body ?? {}
+        const { role, content , images } = req.body ?? {}
 
         if (!content?.trim()) {
             return res.status(400).json({ message: "Content is required" })
@@ -123,7 +123,8 @@ const saveMessage = async (req, res) => {
                 data: {
                     role,
                     content: content.trim(),
-                    conversationId: convId
+                    conversationId: convId,
+                    images : images
                 }
             }),
             prisma.conversation.update({
