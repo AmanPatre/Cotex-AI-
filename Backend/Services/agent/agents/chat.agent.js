@@ -7,7 +7,9 @@ import { getModel } from "../config/llmModel.js";
 import { getMemory } from "../config/memory.js";
 
 export const chatAgent = async (state) => {
-  const searchContext = state.searchResults
+
+  try{
+     const searchContext = state.searchResults
     ? `
                   Web Search Results : ${JSON.stringify(state.searchResults)}
                 Answer the user using only the above search results `
@@ -55,4 +57,13 @@ Match the length to the question: answer simple questions in a sentence or two, 
     ...state,
     aiResponse: response.content,
   };
-};
+    
+  }catch (error) {
+    console.log(error);
+    return {
+      ...state,
+      aiResponse: error?.data?.message || "failed to chat response ",
+    }
+ 
+}
+}

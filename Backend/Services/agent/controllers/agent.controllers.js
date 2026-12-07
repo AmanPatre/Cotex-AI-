@@ -32,6 +32,7 @@ export const agent = async (req, res) => {
     });
     const response = result.aiResponse;
     const images = result.images
+    const artifacts = result.artifacts
 
     // saving the message in the redis for the assistant
     // saving the message in the redis for the user
@@ -40,13 +41,14 @@ export const agent = async (req, res) => {
 
     await axios.post(
       `${process.env.CHAT_SERVICE}/conversation/${convoId}/save-message`,
-      { role: "assistant", content: response , images : images },
+      { role: "assistant", content: response, images: images, artifact: artifacts },
       { headers: { "x-user-id": userId } },
     );
 
     return res.status(200).json({
       answer : response,
-      images : images
+      images : images,
+      artifacts: artifacts
     });
   } catch (error) {
     console.error(

@@ -1,17 +1,27 @@
-import { Code2, FileText, Globe, ImageIcon, MessageSquare, Mic, Paperclip, Presentation, Send, Zap } from "lucide-react";
+import {
+  Code2,
+  FileText,
+  Globe,
+  ImageIcon,
+  MessageSquare,
+  Mic,
+  Paperclip,
+  Presentation,
+  Send,
+  Zap,
+} from "lucide-react";
 import { useState } from "react";
 import React from "react";
 import { sendMessage } from "../features/sendMessage";
 import { useDispatch, useSelector } from "react-redux";
-import { addMessage, setMessages } from "../redux/messageSlice";
+import { addMessage, setSelectedArtifact } from "../redux/messageSlice";
 
 const ChatInput = () => {
   const [value, setValue] = useState("");
-  const [selectedAgent , setSelectedAgent]  = useState("Auto")
+  const [selectedAgent, setSelectedAgent] = useState("auto");
   const { selectedConversation } = useSelector((state) => state.conversation);
-  const {messages} = useSelector(state=>state.message)
-  const dispatch = useDispatch()
-
+  const { messages } = useSelector((state) => state.message);
+  const dispatch = useDispatch();
 
   const handleSendMessage = async () => {
     const trimmed = value.trim();
@@ -20,15 +30,29 @@ const ChatInput = () => {
       const payload = {
         prompt: trimmed,
         convoId: selectedConversation?.id,
-        agent: selectedAgent.toLowerCase()
-
+        agent: selectedAgent,
       };
-      dispatch(addMessage({role:"user" , content:trimmed}))
-      setValue("")
+      dispatch(addMessage({ role: "user", content: trimmed }));
+      setValue("");
       const data = await sendMessage(payload);
       if (!data) return;
-      dispatch(addMessage({role:"assistant" , content:data.answer , images : data.images}))
-      console.log(data)
+      const artifacts = data.artifacts
+        ? Array.isArray(data.artifacts)
+          ? data.artifacts
+          : [data.artifacts]
+        : [];
+      dispatch(
+        addMessage({
+          role: "assistant",
+          content: data.answer,
+          images: data.images,
+          artifacts,
+        }),
+      );
+      if (artifacts.length > 0) {
+        dispatch(setSelectedArtifact(artifacts[0]));
+      }
+      console.log(data);
     } catch (error) {
       console.log(error);
     }
@@ -37,59 +61,57 @@ const ChatInput = () => {
     {
       id: "auto",
       icon: Zap,
-      label: "Auto"
+      label: "Auto",
     },
 
     {
       id: "chat",
       icon: MessageSquare,
-      label: "Chat"
+      label: "Chat",
     },
 
     {
       id: "coding",
       icon: Code2,
-      label: "Coding"
+      label: "Coding",
     },
 
     {
       id: "pdf",
       icon: FileText,
-      label: "PDF"
+      label: "PDF",
     },
 
     {
       id: "ppt",
       icon: Presentation,
-      label: "PPT"
+      label: "PPT",
     },
 
     {
-      id: "vision",
+      id: "imageGen",
       icon: ImageIcon,
-      label: "Vision"
+      label: "Image",
     },
 
     {
       id: "search",
       icon: Globe,
-      label: "Search"
-    }
-
-  ]
+      label: "Search",
+    },
+  ];
   return (
     <div className="w-full overflow-hidden px-3 md:px-5 py-4 border-t border-white/[0.06] bg-[#0d0f14]">
       <div className="flex flex-col gap-2 bg-white/[0.03] border border-white/[0.07] rounded-2xl px-4 pt-3.5 pb-3">
-      <div className='flex w-[80%] gap-2 pr-2 flex-wrap'>
-       {
-        agents.map((agent) => {
-          const isActive = selectedAgent === agent.label
-          const Icon = agent.icon
-          return (
-            <div
-              key={agent.id}
-              onClick={() => setSelectedAgent(agent.label)}
-              className={`
+        <div className="flex w-[80%] gap-2 pr-2 flex-wrap">
+          {agents.map((agent) => {
+            const isActive = selectedAgent === agent.id;
+            const Icon = agent.icon;
+            return (
+              <div
+                key={agent.id}
+                onClick={() => setSelectedAgent(agent.id)}
+                className={`
             flex-shrink-0
             cursor-pointer
             inline-flex
@@ -103,20 +125,19 @@ const ChatInput = () => {
             border
             transition-all
 
-            ${isActive
-                    ? "bg-gradient-to-r from-indigo-500 to-violet-600 text-white border-transparent shadow-[0_1px_8px_rgba(99,102,241,.35)]"
-                    : "bg-white/[0.03] text-slate-400 border-white/[0.06] hover:bg-white/[0.07]"
-                  }
-          `}>
-            <Icon size={14}/>
-            {agent.label}
-  
-            </div>
-          )
-        })
-       }
-
-      </div>
+            ${
+              isActive
+                ? "bg-gradient-to-r from-indigo-500 to-violet-600 text-white border-transparent shadow-[0_1px_8px_rgba(99,102,241,.35)]"
+                : "bg-white/[0.03] text-slate-400 border-white/[0.06] hover:bg-white/[0.07]"
+            }
+          `}
+              >
+                <Icon size={14} />
+                {agent.label}
+              </div>
+            );
+          })}
+        </div>
         <textarea
           value={value}
           onChange={(e) => setValue(e.target.value)}

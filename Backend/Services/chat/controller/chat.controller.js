@@ -66,7 +66,12 @@ const getMessages = async (req, res) => {
             where: { id: convId, userId },
             include: {
                 message: {
-                    orderBy: { createdAt: "asc" }
+                    orderBy: { createdAt: "asc" },
+                    include: {
+                        artifacts: {
+                            include: { files: true }
+                        }
+                    }
                 }
             }
         })
@@ -91,7 +96,7 @@ const saveMessage = async (req, res) => {
         }
 
         const { convId } = req.params
-        const { role, content , images } = req.body ?? {}
+        const { role, content , images, artifact } = req.body ?? {}
 
         if (!content?.trim()) {
             return res.status(400).json({ message: "Content is required" })
@@ -124,7 +129,26 @@ const saveMessage = async (req, res) => {
                     role,
                     content: content.trim(),
                     conversationId: convId,
-                    images : images
+                    images: Array.isArray(images) ? images : [],
+                    ...(artifact && {
+                        artifacts: {
+                            create: {
+                                type: artifact.type,
+                                title:artifact.title || "Artifact",
+                                files: {
+                                    create: (artifact.files ?? []).map((f) => ({
+                                        name: f.name,
+                                        content: f.content
+                                    }))
+                                }
+                            }
+                        }
+                    })
+                },
+                include: {
+                    artifacts: {
+                        include: { files: true }
+                    }
                 }
             }),
             prisma.conversation.update({

@@ -27,8 +27,29 @@ model Message {
     role String 
     content String
     images String[] @default([])
+    artifacts Artifacts []
     createdAt DateTime @default(now())
     conversationId String
     conversation Conversation @relation(fields:[conversationId], references:[id], onDelete: Cascade)
     @@index([conversationId])
+}
+
+model Artifacts {
+  id String @id @default(uuid())
+  title String
+  type String 
+  messageId String 
+  message Message @relation(fields:[messageId] , references : [id] , onDelete: Cascade)
+  files  Files []
+  @@index([messageId])
+}
+model Files {
+  id String  @id @default(uuid())
+  name String 
+  content String 
+  artifactId String 
+  artifact Artifacts @relation (fields :[artifactId] , references:[id] , onDelete:Cascade)
+  @@index([artifactId])
+
+
 }
