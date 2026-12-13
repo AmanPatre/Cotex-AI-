@@ -5,6 +5,7 @@ const messageSlice = createSlice({
   initialState: {
     messages: [],
     selectedArtifact: null,
+    isGenerating: false,
   },
   reducers: {
     setMessages: (state, action) => {
@@ -16,8 +17,11 @@ const messageSlice = createSlice({
     setSelectedArtifact: (state, action) => {
       state.selectedArtifact = action.payload;
     },
+    setIsGenerating: (state, action) => {
+      state.isGenerating = action.payload;
+    },
   },
 });
 
-export const { setMessages, addMessage, setSelectedArtifact } = messageSlice.actions;
+export const { setMessages, addMessage, setSelectedArtifact, setIsGenerating } = messageSlice.actions;
 export default messageSlice.reducer;

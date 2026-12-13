@@ -1,9 +1,11 @@
+import { checkAgentLimit } from "../config/agentLimit.js";
 import { getModel } from "../config/llmModel.js";
 import { generatePpt } from "../utils/generatePPT.js";
 import { getFromS3 } from "../utils/getFromS3.js";
 import { uploadToS3 } from "../utils/updloadToS3.js";
 
 export const ppt = async (state) => {
+  await checkAgentLimit(state.userId , "ppt")
   try {
     const prompt = `You are a professional presentation designer.
 

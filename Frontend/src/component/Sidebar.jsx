@@ -20,6 +20,7 @@ import { createConversation } from "../features/createConversation";
 import { logout } from "../features/logout";
 import { setUserData } from "../redux/userSlice";
 import { setMessages } from "../redux/messageSlice";
+import BillingDrawer from "./BillingDrawer";
 
 function SideBar() {
   const [collapsed, setCollapse] = useState(false);
@@ -223,6 +224,13 @@ function SideBar() {
             </button>
           )}
         </div>
+      </div>
+
+
+      <div>
+        <BillingDrawer open={showBilling} onClose={() => setShowBilling(false)} />
+
+
       </div>
     </div>
   );

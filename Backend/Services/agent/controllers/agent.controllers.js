@@ -1,8 +1,9 @@
 import axios from "axios";
 import { graph } from "../graph/graph.js";
 import { addMessages } from "../config/memory.js";
+import { deductCredits } from "../utils/deductCredits.js";
 
-export const agent = async (req, res) => {
+export const agent = async (req, res, next) => {
   try {
     const userId = req.headers["x-user-id"];
     if (!userId) {
@@ -10,12 +11,15 @@ export const agent = async (req, res) => {
     }
 
     const { convoId } = req.params;
-    const { prompt,agent } = req.body ?? {};
+    const { prompt, agent } = req.body ?? {};
 
     if (!prompt?.trim()) {
       return res.status(400).json({ message: "Prompt is required" });
     }
-    
+
+    if (agent && agent !== "auto") {
+      await deductCredits(userId, agent, req.headers.cookie);
+    }
 
     //api for the savving of the message
     await axios.post(
@@ -28,11 +32,16 @@ export const agent = async (req, res) => {
       prompt,
       conversationId: convoId,
       userId,
-      agent
+      agent,
     });
+
+    if (!agent || agent === "auto") {
+      await deductCredits(userId, result.agent, req.headers.cookie);
+    }
+
     const response = result.aiResponse;
-    const images = result.images
-    const artifacts = result.artifacts
+    const images = result.images;
+    const artifacts = result.artifacts;
 
     // saving the message in the redis for the assistant
     // saving the message in the redis for the user
@@ -41,20 +50,21 @@ export const agent = async (req, res) => {
 
     await axios.post(
       `${process.env.CHAT_SERVICE}/conversation/${convoId}/save-message`,
-      { role: "assistant", content: response, images: images, artifact: artifacts },
+      {
+        role: "assistant",
+        content: response,
+        images: images,
+        artifact: artifacts,
+      },
       { headers: { "x-user-id": userId } },
     );
 
     return res.status(200).json({
-      answer : response,
-      images : images,
-      artifacts: artifacts
+      answer: response,
+      images: images,
+      artifacts: artifacts,
     });
   } catch (error) {
-    console.error(
-      "agent controller error:",
-      error.response?.data ?? error.message,
-    );
-    return res.status(500).json({ message: `Agent Error ${error}` });
+    next(error);
   }
 };

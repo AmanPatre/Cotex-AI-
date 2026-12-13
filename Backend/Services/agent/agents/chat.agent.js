@@ -5,8 +5,11 @@ import {
 } from "@langchain/core/messages";
 import { getModel } from "../config/llmModel.js";
 import { getMemory } from "../config/memory.js";
+import { checkAgentLimit } from "../config/agentLimit.js";
 
 export const chatAgent = async (state) => {
+
+  await checkAgentLimit(state.userId , "chat")
 
   try{
      const searchContext = state.searchResults

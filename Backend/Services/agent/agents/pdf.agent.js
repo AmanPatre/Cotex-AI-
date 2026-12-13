@@ -1,8 +1,10 @@
+import { checkAgentLimit } from "../config/agentLimit.js";
 import { getModel } from "../config/llmModel.js";
 import { generatePDF } from "../utils/generatepdf.js";
 import { getFromS3 } from "../utils/getFromS3.js";
 import { uploadToS3 } from "../utils/updloadToS3.js";
 export const pdf = async (state) => {
+  await checkAgentLimit(state.userId , "pdf")
   try {
     const LLM = await getModel("pdf");
     const prompt = `

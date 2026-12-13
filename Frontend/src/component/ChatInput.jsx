@@ -14,18 +14,20 @@ import { useState } from "react";
 import React from "react";
 import { sendMessage } from "../features/sendMessage";
 import { useDispatch, useSelector } from "react-redux";
-import { addMessage, setSelectedArtifact } from "../redux/messageSlice";
+import getCurrentUser from "../features/getCurrentUser.js";
+import { setUserData } from "../redux/userSlice.js";
+import { addMessage, setIsGenerating, setSelectedArtifact } from "../redux/messageSlice";
 
 const ChatInput = () => {
   const [value, setValue] = useState("");
   const [selectedAgent, setSelectedAgent] = useState("auto");
   const { selectedConversation } = useSelector((state) => state.conversation);
-  const { messages } = useSelector((state) => state.message);
+  const { messages, isGenerating } = useSelector((state) => state.message);
   const dispatch = useDispatch();
 
   const handleSendMessage = async () => {
     const trimmed = value.trim();
-    if (!trimmed) return;
+    if (!trimmed || isGenerating) return;
     try {
       const payload = {
         prompt: trimmed,
@@ -34,6 +36,7 @@ const ChatInput = () => {
       };
       dispatch(addMessage({ role: "user", content: trimmed }));
       setValue("");
+      dispatch(setIsGenerating(true));
       const data = await sendMessage(payload);
       if (!data) return;
       const artifacts = data.artifacts
@@ -52,9 +55,19 @@ const ChatInput = () => {
       if (artifacts.length > 0) {
         dispatch(setSelectedArtifact(artifacts[0]));
       }
+      const updatedUser = await getCurrentUser();
+      if (updatedUser) {
+        dispatch(setUserData(updatedUser));
+      }
       console.log(data);
     } catch (error) {
+      const msg = error.response?.data?.message;
+      if (msg) {
+        dispatch(addMessage({ role: "assistant", content: msg }));
+      }
       console.log(error);
+    } finally {
+      dispatch(setIsGenerating(false));
     }
   };
   const agents = [
@@ -139,6 +152,7 @@ const ChatInput = () => {
           })}
         </div>
         <textarea
+          disabled={isGenerating}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => {
@@ -162,9 +176,9 @@ const ChatInput = () => {
             </button>
           </div>
           <button
-            disabled={!value.trim()}
+            disabled={!value.trim() || isGenerating}
             onClick={handleSendMessage}
-            className={`flex items-center justify-center w-8 h-8 rounded-lg border-none cursor-pointer transition-all duration-150 ${value.trim() ? "bg-linear-to-br from-indigo-500 to-violet-700 hover:opacity-90 text-white" : "bg-white/[0.05] text-slate-600 cursor-not-allowed"}`}
+            className={`flex items-center justify-center w-8 h-8 rounded-lg border-none cursor-pointer transition-all duration-150 ${value.trim() && !isGenerating ? "bg-linear-to-br from-indigo-500 to-violet-700 hover:opacity-90 text-white" : "bg-white/[0.05] text-slate-600 cursor-not-allowed"}`}
           >
             <Send size={15} />
           </button>

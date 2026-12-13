@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "User" ADD COLUMN     "credits" INTEGER NOT NULL DEFAULT 100,
+ADD COLUMN     "plan" TEXT NOT NULL DEFAULT 'free',
+ADD COLUMN     "planExpiresAt" TIMESTAMP(3),
+ADD COLUMN     "totalCredits" INTEGER NOT NULL DEFAULT 100;

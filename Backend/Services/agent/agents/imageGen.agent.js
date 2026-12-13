@@ -2,7 +2,9 @@ import { getModel } from "../config/llmModel.js";
 import axios from "axios";
 import { uploadToS3 } from "../utils/updloadToS3.js";
 import { getFromS3 } from "../utils/getFromS3.js";
+import { checkAgentLimit } from "../config/agentLimit.js";
 export const imageGen = async (state) => {
+  await checkAgentLimit(state.userId , "image")
   try {
     const LLM = await getModel("image");
     const res = await LLM.invoke(`

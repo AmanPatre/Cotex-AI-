@@ -4,7 +4,7 @@ import MessageBubble from "./MessageBubble";
 
 const MessageList = () => {
   const { selectedConversation } = useSelector((state) => state.conversation);
-  const { messages } = useSelector((state) => state.message);
+  const { messages, isGenerating } = useSelector((state) => state.message);
   return (
     <div className="flex-1 overflow-y-auto px-6 py-6 space-y-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {messages?.length === 0 || !selectedConversation ? (
@@ -44,6 +44,15 @@ const MessageList = () => {
               />
             </div>
           ))}
+          {isGenerating && (
+            <div className="flex justify-start">
+              <div className="inline-flex items-center gap-1.5 px-4 py-3.5 rounded-2xl rounded-tl-sm bg-white/[0.04] border border-white/[0.08]">
+                <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.3s]" />
+                <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.15s]" />
+                <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce" />
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

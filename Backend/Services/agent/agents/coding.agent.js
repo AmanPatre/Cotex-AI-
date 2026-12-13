@@ -1,6 +1,8 @@
+import { checkAgentLimit } from "../config/agentLimit.js";
 import { getModel } from "../config/llmModel.js";
 
 export const coding = async (state) => {
+  await checkAgentLimit(state.userId , "coding")
   try{
     const intentLLM = await getModel("intent");
   const LLM = await getModel("coding")

@@ -8,6 +8,6 @@ export const sendMessage = async(payload)=>{
     }
     catch(error){
         console.log(error)
-        return null
+        throw error
     }
 }
