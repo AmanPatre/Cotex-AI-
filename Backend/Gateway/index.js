@@ -8,7 +8,7 @@ import protect from "./middleware/auth.middleware.js"
 import proxyWithHeader from "./utils/proxyWithHeader.js"
 import morgan from "morgan"
 dotenv.config()
-const port = process.env.port
+const port = process.env.PORT || 8000
 const app=express()
 
 app.use(cors({
