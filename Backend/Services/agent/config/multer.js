@@ -23,7 +23,7 @@ const fileFilter = (req, file, cb) => {
     file.mimetype == "application/pdf" ||
     file.mimetype.startsWith("image/")
   ) {
-    cb(null, type);
+    cb(null, true);
   } else {
     cb(new Error("Only PDF and Images are allowed."));
   }

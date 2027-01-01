@@ -1,5 +1,6 @@
 
 
+import { useState } from "react";
 import { signInWithPopup } from "firebase/auth";
 import { FcGoogle } from "react-icons/fc";
 import { auth,googleProvider } from './../../utils/firebase';
@@ -13,6 +14,8 @@ import ChatArea from "../component/ChatArea";
 
 const Home = () => {
   const {userData}=useSelector(state=>state.user)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [artifactOpen, setArtifactOpen] = useState(false)
   const dispatch = useDispatch()
   console.log(userData)
   const googleLogin = async () => {
@@ -32,12 +35,15 @@ const Home = () => {
     }
   };
   return  (
-  <div className="h-screen flex bg-[#0d0f14] text-white overflow-hidden">
-    <Sidebar/>
-    <ChatArea/>
-    <Artifact/>
-  {!userData && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur">
-      <div className="w-[340px] bg-[#13151c] border border-white/[0.08] rounded-2xl p-7 flex flex-col gap-5">
+  <div className="h-dvh w-full flex bg-[#0d0f14] text-white overflow-hidden relative">
+    <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)}/>
+    <ChatArea
+      onOpenSidebar={() => setSidebarOpen(true)}
+      onOpenArtifact={() => setArtifactOpen(true)}
+    />
+    <Artifact isOpen={artifactOpen} onClose={() => setArtifactOpen(false)}/>
+  {!userData && <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur">
+      <div className="w-full max-w-[340px] bg-[#13151c] border border-white/[0.08] rounded-2xl p-6 sm:p-7 flex flex-col gap-5">
 
         <div className="flex flex-col gap-1">
           <h2 className="text-[17px] font-semibold text-slate-100 tracking-tight">

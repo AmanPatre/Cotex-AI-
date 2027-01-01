@@ -7,6 +7,7 @@ import {
   PanelRight,
   PanelRightClose,
   PanelRightOpen,
+  X,
 } from "lucide-react";
 import React from "react";
 import { useSelector } from "react-redux";
@@ -42,7 +43,7 @@ const getLanguage = (filename = "") => {
   return map[ext] || "plaintext";
 };
 
-function Artifact() {
+function Artifact({ isOpen = false, onClose }) {
   const { selectedArtifact } = useSelector((state) => state.message);
   const [collapse, setCollapse] = useState(false);
   const [tab, setTab] = useState("code");
@@ -100,17 +101,29 @@ ${scriptFile?.content || ""}
         duration: 0.25,
         ease: easeInOut,
       }}
-      className="hidden lg:flex h-full border-l border-white/[0.06] bg-[#0d0f14] flex-col overflow-hidden shrink-0"
+      className={`${
+        isOpen ? "fixed inset-0 z-50 !w-full flex" : "hidden"
+      } lg:static lg:flex h-dvh lg:h-full border-l border-white/[0.06] bg-[#0d0f14] flex-col overflow-hidden shrink-0`}
     >
-      {!collapse ? (
+      {!collapse || isOpen ? (
         <div className="flex flex-col h-full bg-[#0d0f14]">
-          <div className="h-14 px-4 border-b border-white/[0.06] flex items-center gap-3 shrink-0">
+          <div className="h-14 px-3 sm:px-4 border-b border-white/[0.06] flex items-center gap-2 sm:gap-3 shrink-0">
             <button
               onClick={() => setCollapse(true)}
-              className="flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer shrink-0"
+              className="hidden lg:flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer shrink-0"
             >
               <PanelRightClose size={16} />
             </button>
+            {isOpen && (
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close artifact preview"
+                className="lg:hidden flex items-center justify-center w-8 h-8 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/[0.06] transition-colors bg-transparent border-none cursor-pointer shrink-0"
+              >
+                <X size={16} />
+              </button>
+            )}
 
             <div className="flex items-center gap-2 flex-1 min-w-0">
               <div className="flex items-center justify-center w-6 h-6 rounded-md bg-indigo-500/10 border border-indigo-500/20 shrink-0">

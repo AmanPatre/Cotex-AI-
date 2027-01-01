@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { getMessags } from "../features/getMessages";
 import { setMessages, setSelectedArtifact } from "../redux/messageSlice";
 
-const ChatArea = () => {
+const ChatArea = ({ onOpenSidebar, onOpenArtifact }) => {
   const { selectedConversation } = useSelector((state) => state.conversation);
 
   const dispatch = useDispatch();
@@ -24,8 +24,8 @@ const ChatArea = () => {
   }, [selectedConversation]);
 
   return (
-    <div className="flex-1 flex flex-col">
-      <Nav />
+    <div className="flex-1 min-w-0 h-full flex flex-col overflow-hidden">
+      <Nav onOpenSidebar={onOpenSidebar} onOpenArtifact={onOpenArtifact} />
       <MessageList />
       <ChatInput />
     </div>

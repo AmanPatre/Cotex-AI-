@@ -12,7 +12,7 @@ export const pdfRag = async (state) => {
     const pdf = new PDFParse({
       data: buffer,
     });
-    const result = pdf.getText();
+    const result = await pdf.getText();
     const text = result.text;
 
     const splitter = new RecursiveCharacterTextSplitter({
@@ -28,7 +28,7 @@ export const pdfRag = async (state) => {
     const relevantDocs = await store.similaritySearch(state.prompt, 5);
     const context = relevantDocs.map((d) => d.pageContent).join("\n\n");
 
-    const llm = getModel("pdf-rag");
+    const llm = await getModel("pdf-rag");
 
     const messages = [
       new SystemMessage(
@@ -58,6 +58,7 @@ Question: ${state.prompt}`,
       aiResponse: response.content,
     };
   } catch (error) {
+    console.log(error);
     return {
       ...state,
       aiResponse: "Failed to analyze the PDF",

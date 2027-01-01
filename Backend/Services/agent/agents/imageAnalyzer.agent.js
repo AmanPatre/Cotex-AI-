@@ -1,12 +1,13 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { deductCredits } from "../utils/deductCredits.js";
+import { getModel } from "../config/llmModel.js";
 
-import fs from "fs";
+import fs from "fs/promises";
 
 export const imageAnalyzer = async (state) => {
   try {
     const llm = await getModel("imageAnalyzer");
-    const imageBuffer = fs.readFile(state.file.path);
+    const imageBuffer = await fs.readFile(state.file.path);
     const base64image = imageBuffer.toString("base64");
 
     const messages = [
@@ -29,7 +30,7 @@ Format your response in clean GitHub-flavored Markdown (short paragraphs, bullet
           {
             type: "image_url",
             image_url: {
-              url: `data:${state.file.mimetype};base64${base64image}`,
+              url: `data:${state.file.mimetype};base64,${base64image}`,
             },
           },
         ],
@@ -49,6 +50,6 @@ Format your response in clean GitHub-flavored Markdown (short paragraphs, bullet
       aiResponse: "Failed to analyze the image",
     };
   } finally {
-    fs.unlink(state.file.path);
+    await fs.unlink(state.file.path);
   }
 };
