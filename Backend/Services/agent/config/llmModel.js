@@ -33,6 +33,10 @@ export const getModel = async (agent) => {
     return openRouter;
   } else if (agent == "intent") {
     return groq;
+  } else if (agent == "imageAnalyzer") {
+    return gemini;
+  } else if (agent == "pdf-rag") {
+    return groq;
   } else {
     return groq;
   }

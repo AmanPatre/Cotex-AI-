@@ -6,6 +6,7 @@ import { deductCredits } from "../utils/deductCredits.js";
 export const agent = async (req, res, next) => {
   try {
     const userId = req.headers["x-user-id"];
+    const file = req.file;
     if (!userId) {
       return res.status(401).json({ message: "Unauthorized" });
     }
@@ -33,6 +34,7 @@ export const agent = async (req, res, next) => {
       conversationId: convoId,
       userId,
       agent,
+      file
     });
 
     if (!agent || agent === "auto") {
