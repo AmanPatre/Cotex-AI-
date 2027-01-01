@@ -2,6 +2,8 @@ import axios from "axios";
 import { graph } from "../graph/graph.js";
 import { addMessages } from "../config/memory.js";
 import { deductCredits } from "../utils/deductCredits.js";
+import { runInputGuardrails } from "../guardrails/inputGuardrails.js";
+import { runOutputGuardrails } from "../guardrails/outputGuardrails.js";
 
 export const agent = async (req, res, next) => {
   try {
@@ -12,11 +14,12 @@ export const agent = async (req, res, next) => {
     }
 
     const { convoId } = req.params;
-    const { prompt, agent } = req.body ?? {};
-
-    if (!prompt?.trim()) {
-      return res.status(400).json({ message: "Prompt is required" });
-    }
+    const rawBody = req.body ?? {};
+    const { prompt, agent } = await runInputGuardrails({
+      prompt: rawBody.prompt,
+      agent: rawBody.agent,
+      file,
+    });
 
     if (agent && agent !== "auto") {
       await deductCredits(userId, agent, req.headers.cookie);
@@ -34,14 +37,15 @@ export const agent = async (req, res, next) => {
       conversationId: convoId,
       userId,
       agent,
-      file
+      file,
     });
+
+    const response = runOutputGuardrails(result.aiResponse);
 
     if (!agent || agent === "auto") {
       await deductCredits(userId, result.agent, req.headers.cookie);
     }
 
-    const response = result.aiResponse;
     const images = result.images;
     const artifacts = result.artifacts;
 
