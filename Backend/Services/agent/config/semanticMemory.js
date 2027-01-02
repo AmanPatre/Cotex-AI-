@@ -17,6 +17,7 @@ export const getUserMemories = async (userId, query, k = 4) => {
   try {
     const store = await QdrantVectorStore.fromExistingCollection(embeddings, {
       url: process.env.QDRANT_URL,
+      apiKey: process.env.QDRANT_API_KEY,
       collectionName: COLLECTION_NAME,
     });
     const filter = {
@@ -81,10 +82,18 @@ No markdown, no backticks, no explanation.`,
       );
 
     if (docs.length === 0) return;
-    await QdrantVectorStore.fromDocuments(docs, embeddings, {
+    const store = await QdrantVectorStore.fromDocuments(docs, embeddings, {
       url: process.env.QDRANT_URL,
+      apiKey: process.env.QDRANT_API_KEY,
       collectionName: COLLECTION_NAME,
     });
+
+    await store.client
+      .createPayloadIndex(COLLECTION_NAME, {
+        field_name: "metadata.userId",
+        field_schema: "keyword",
+      })
+      .catch(() => {});
   } catch (error) {
     console.log("Saving Semantic Memory Error: ", error);
   }

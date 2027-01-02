@@ -251,12 +251,8 @@ function SideBar({ isOpen = false, onClose }) {
       </div>
 
 
-      <div>
-        <BillingDrawer open={showBilling} onClose={() => setShowBilling(false)} />
-
-
       </div>
-      </div>
+      <BillingDrawer open={showBilling} onClose={() => setShowBilling(false)} />
     </>
   );
 

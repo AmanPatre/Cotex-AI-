@@ -1,7 +1,7 @@
+import "dotenv/config";
 import { GoogleGenerativeAIEmbeddings } from "@langchain/google-genai";
-import { TaskType } from "@google/generative-ai";
 
 export const embeddings = new GoogleGenerativeAIEmbeddings({
-  model: "gemini-embedding-001", // 3072 dimensions by default
-
+  model: "gemini-embedding-001",
+  apiKey: process.env.GOOGLE_API_KEY,
 });
