@@ -1,12 +1,21 @@
-import { initializeApp, cert } from "firebase-admin/app"
-import { getAuth } from "firebase-admin/auth"
+import fs from "fs";
+import path from "path";
+import { initializeApp, cert } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
 
-import serviceAccount from "../serviceAccountKey.json" with { type: "json" };
+const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT
+  ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)
+  : JSON.parse(
+      fs.readFileSync(
+        path.resolve("serviceAccountKey.json"),
+        "utf-8",
+      ),
+    );
 
 const app = initializeApp({
-  credential: cert(serviceAccount)
+  credential: cert(serviceAccount),
 });
 
-const auth = getAuth(app)
+const auth = getAuth(app);
 
-export { app, auth }
+export { app, auth };
