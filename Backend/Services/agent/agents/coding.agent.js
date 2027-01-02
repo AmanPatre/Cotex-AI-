@@ -1,12 +1,31 @@
 import { checkAgentLimit } from "../config/agentLimit.js";
 import { getModel } from "../config/llmModel.js";
+import { getMemory } from "../config/memory.js";
+import { getSummary } from "../config/summary.js";
 
 export const coding = async (state) => {
-  await checkAgentLimit(state.userId , "coding")
-  try{
+  await checkAgentLimit(state.userId, "coding");
+  try {
+    const summary = await getSummary(state.conversationId);
+    const history = await getMemory(state.conversationId, state.userId);
+    const last = history[history.length - 1];
+    if (last?.role === "user" && last.content?.trim() === state.prompt.trim()) {
+      history.pop();
+    }
+    const historyText = history
+      .slice(-6)
+      .map((m) => `${m.role} : ${m.content}`)
+      .join("\n");
+
+    const contextBlock = `
+${summary ? `Conversation Summary:\n<conversation_summary>\n${summary}\n</conversation_summary>\n` : ""}
+${historyText ? `Recent Chat:\n<recent_chat>\n${historyText}\n</recent_chat>\n` : ""}
+`;
+
     const intentLLM = await getModel("intent");
-  const LLM = await getModel("coding")
-  const intentRes = await intentLLM.invoke(`
+    const LLM = await getModel("coding");
+
+    const intentRes = await intentLLM.invoke(`
         You are an intent classifier.
         Return ONLY one of these values.
 
@@ -18,13 +37,15 @@ OPTIMIZATION
 CONVERSION
 DOCUMENTATION
 
+Context : ${contextBlock}
+
 User Request:
 ${state.prompt}
     `);
-  const intent = intentRes.content;
-  
-  if(intent=="CODE_GENERATION"){
-    const prompt =  `You are CortexAI Coding Agent.
+    const intent = intentRes.content.trim();
+
+    if (intent == "CODE_GENERATION") {
+      const prompt = `You are CortexAI Coding Agent.
 
 Generate the requested project.
 
@@ -84,28 +105,28 @@ Rules:
 - No \`\`\`
 - Never mention intent
 
+Context : ${contextBlock}
+
 User Request:
 ${state.prompt}
-        `
+        `;
 
-        const res = await LLM.invoke(prompt)
-        const data = JSON.parse(res.content)
-        return {
-            ...state ,
-            aiResponse : "Code Generated Successfully",
-            artifacts:
-                {
-                    id:Date.now(),
-                    type:"Project",
-                    files:data.files || [],
-                    title:state.prompt
-                }
-            
-        }
-  }
+      const res = await LLM.invoke(prompt);
+      const data = JSON.parse(res.content);
+      return {
+        ...state,
+        aiResponse: "Code Generated Successfully",
+        artifacts: {
+          id: Date.now(),
+          type: "Project",
+          files: data.files || [],
+          title: state.prompt,
+        },
+      };
+    }
 
-  const res = await LLM.invoke(
-    `
+    const res = await LLM.invoke(
+      `
         The user's request is:
 
 ${intent}
@@ -128,28 +149,26 @@ Use headings like:
 
 ## Optimized Code (if needed)
 
+Context : ${contextBlock}
+
 User Request:
 
 ${state.prompt}
         
-    `)
+    `,
+    );
 
-    const data = res.content
+    const data = res.content;
     return {
-        ...state,
-        aiResponse:data,
-        artifacts:[],
-
-    }
-
-  }
-  catch (error) {
+      ...state,
+      aiResponse: data,
+      artifacts: [],
+    };
+  } catch (error) {
     console.log(error);
     return {
       ...state,
       aiResponse: error?.data?.message || "failed to generate Code",
-    }
-  
-
-}
-}
+    };
+  }
+};

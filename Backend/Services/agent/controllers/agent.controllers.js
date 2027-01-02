@@ -4,6 +4,7 @@ import { addMessages } from "../config/memory.js";
 import { deductCredits } from "../utils/deductCredits.js";
 import { runInputGuardrails } from "../guardrails/inputGuardrails.js";
 import { runOutputGuardrails } from "../guardrails/outputGuardrails.js";
+import { extractAndSaveMemory } from "../config/semanticMemory.js";
 
 export const agent = async (req, res, next) => {
   try {
@@ -53,6 +54,10 @@ export const agent = async (req, res, next) => {
     // saving the message in the redis for the user
     await addMessages(convoId, "user", prompt);
     await addMessages(convoId, "assistant", response);
+
+    extractAndSaveMemory(userId, prompt, response).catch((error) => {
+      console.log("extractAndSaveMemory failed:", error.message);
+    });
 
     await axios.post(
       `${process.env.CHAT_SERVICE}/conversation/${convoId}/save-message`,
