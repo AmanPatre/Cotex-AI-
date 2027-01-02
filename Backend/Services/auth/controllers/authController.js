@@ -45,10 +45,13 @@ const login = async (req, res) => {
       7 * 24 * 60 * 60,
     );
 
+    const isProd =
+      process.env.NODE_ENV === "production" || process.env.RENDER === "true";
+
     res.cookie("session", sessionId, {
       httpOnly: true,
-      secure: false,
-      sameSite: "strict",
+      secure: isProd,
+      sameSite: isProd ? "none" : "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
@@ -70,7 +73,14 @@ const logout = async (req, res) => {
     const sessionId = req.cookies?.session;
     await redis.del(`sesssion-${sessionId}`);
 
-    res.clearCookie("session");
+    const isProd =
+      process.env.NODE_ENV === "production" || process.env.RENDER === "true";
+
+    res.clearCookie("session", {
+      httpOnly: true,
+      secure: isProd,
+      sameSite: isProd ? "none" : "lax",
+    });
 
     return res.status(200).json({ message: "Logout Successfully" });
   } catch (error) {
